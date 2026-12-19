@@ -69,19 +69,23 @@ describe('GoogleSheetsRecordingScheduleRepository', () => {
     expect(sheets.updateRow).toHaveBeenCalledWith('Sheet1!D2:D2', ['finalizing']);
   });
 
-  it('does not claim a schedule until the latest completed schedule has expired', async () => {
+  it('can claim the next schedule on the day after the fixed recording date', async () => {
     const sheets = client([
       ['2026/10/01', '2026/10/15', '2026/10/08', 'done'],
       ['2026/10/16', '2026/10/20', '', ''],
     ]);
     const repository = new GoogleSheetsRecordingScheduleRepository(sheets as never, 0);
 
-    await expect(repository.claimNextPollSchedule('2026/10/15')).resolves.toBeNull();
+    await expect(repository.claimNextPollSchedule('2026/10/07')).resolves.toBeNull();
+    await expect(repository.claimNextPollSchedule('2026/10/08')).resolves.toBeNull();
     expect(sheets.updateRow).not.toHaveBeenCalled();
 
-    await expect(repository.claimNextPollSchedule('2026/10/16')).resolves.toEqual({
+    await expect(repository.claimNextPollSchedule('2026/10/09')).resolves.toEqual({
       startDate: '2026/10/16', endDate: '2026/10/20', status: 'collecting',
     });
+    expect(sheets.updateRow).toHaveBeenCalledExactlyOnceWith('Sheet1!A3:E3', [
+      '2026/10/16', '2026/10/20', '', 'collecting', '',
+    ]);
   });
 
   it('skips expired collecting schedules before claiming the next schedule', async () => {

@@ -78,7 +78,7 @@ start_date | end_date | fixed_date | status | metadata
 
 ### 作成処理: `/create_recording_date_poll` とBatch
 
-Slash Commandと `batch:create-recording-date-poll` は同じ作成処理を呼びます。作成前にすべての `collecting` 行を確認します。`end_date` が昨日以前の行は `skipped` に更新し、今日以降の `collecting` 行が1件でもあれば新規作成しません。`finalizing` 行がある場合も、日程が確定するまで新規作成しません。確定済み（`done`）行のうち最新の `end_date` が今日以降の場合も、新規作成しません。作成可能な場合、対象候補は `end_date` が今日以降の未開始行のうち、最も早く終了する1行です。
+Slash Commandと `batch:create-recording-date-poll` は同じ作成処理を呼びます。作成前にすべての `collecting` 行を確認します。`end_date` が昨日以前の行は `skipped` に更新し、今日以降の `collecting` 行が1件でもあれば新規作成しません。`finalizing` 行がある場合も、日程が確定するまで新規作成しません。確定済み（`done`）行の `fixed_date` が今日以降なら、その録音日の翌日まで待ちます。作成可能な場合、対象候補は `end_date` が今日以降の未開始行のうち、最も早く終了する1行です。
 
 ```text
 対象行なし または end_date < 今日
@@ -90,7 +90,7 @@ Slash Commandと `batch:create-recording-date-poll` は同じ作成処理を呼�
 期限内の collecting 行または finalizing 行あり
   └─ skip
 
-done 行の最新 end_date が今日以降
+done 行の fixed_date が今日以降
   └─ skip
 
 対象行が status 空欄
@@ -115,7 +115,7 @@ Pollは各日付につき単一選択で、○（参加可能）・△（調整�
 ```text
 collecting または finalizing
   └─ fixed_date = 指定日、status = done
-       └─ 最新の done 行の end_date を過ぎるまで、新規 Poll 作成を skip
+       └─ fixed_date の翌日から次の Poll を作成できる
 ```
 
 候補範囲外の日付、または進行中の行がない場合はSheetsを更新しません。

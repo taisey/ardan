@@ -23,11 +23,10 @@ export class GoogleSheetsRecordingScheduleRepository implements RecordingSchedul
       return null;
     }
 
-    const latestCompletedEndDate = schedules
-      .filter(({ schedule }) => schedule.status === 'done')
-      .map(({ schedule }) => schedule.endDate)
-      .sort((left, right) => right.localeCompare(left))[0];
-    if (latestCompletedEndDate && latestCompletedEndDate >= today) return null;
+    if (schedules.some(({ schedule }) =>
+      schedule.status === 'done' && schedule.fixedDate !== undefined && schedule.fixedDate >= today)) {
+      return null;
+    }
 
     const candidates = schedules
       .filter(({ schedule }) => schedule.status === undefined && schedule.endDate >= today)
